@@ -57,8 +57,9 @@ class Product(BaseModel):
     stock: int = Field(..., description="Количество товара на складе")
     category_id: int = Field(..., description="ID категории")
     is_active: bool = Field(..., description="Активность товара")
-
     rating: float = Field(default=0.0)
+    created_at: datetime = Field(default=datetime.now(), description="Время создания товара")
+    updated_at: datetime | None = Field(None, description="Время изменения товара")
     model_config = ConfigDict(from_attributes=True)
 
 class UserCreate(BaseModel):

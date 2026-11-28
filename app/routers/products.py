@@ -9,6 +9,7 @@ from app.schemas import Product as ProductSchema, ProductCreate, ProductList
 from app.models import Category as CategoryModel, Product as ProductModel
 from app.models import User as UserModel
 from app.auth import get_current_seller
+from datetime import datetime
 
 # Создаём маршрутизатор для товаров
 router = APIRouter(
@@ -25,6 +26,7 @@ async def get_all_products(page: int = Query(1, ge=1),
                            max_price: float | None = Query(None, ge=0, description="Максимальная цена товара"),
                            in_stock: bool | None = Query(None, description="true — только товары в наличии, false — только без остатка"),
                            seller_id: int | None = Query(None, description="ID продавца для фильтрации"),
+                           order: bool | None = Query(None, description="Фильтровать по дате"),
                            db: AsyncSession = Depends(get_async_db)):
     """
     Возвращает список всех товаров с поддержкой фильтров.
@@ -37,6 +39,10 @@ async def get_all_products(page: int = Query(1, ge=1),
         )
 
     filters = [ProductModel.is_active == True]
+    order_filter = [ProductModel.id]
+
+    if order:
+        order_filter = [ProductModel.created_at.desc(), ProductModel.id]
 
     if category_id is not None:
         filters.append(ProductModel.category_id == category_id)
@@ -49,12 +55,13 @@ async def get_all_products(page: int = Query(1, ge=1),
     if seller_id is not None:
         filters.append(ProductModel.seller_id == seller_id)
 
+
     total_stmt = select(func.count(ProductModel.id)).where(*filters)
     total = await db.scalar(total_stmt) or 0
 
     products_stmt = (select(ProductModel)
                      .where(*filters)
-                     .order_by(ProductModel.id)
+                     .order_by(*order_filter)
                      .offset((page - 1) * page_size)
                      .limit(page_size))
 
@@ -157,7 +164,7 @@ async def update_product(product_id: int, in_product: ProductCreate,
 
     await db.execute(update(ProductModel).where(ProductModel.id == product_id,
                                           ProductModel.is_active == True).
-                                          values(**in_product.model_dump()))
+                                          values(**in_product.model_dump(), updated_at = datetime.now()))
 
     await db.commit()
     await db.refresh(db_product)

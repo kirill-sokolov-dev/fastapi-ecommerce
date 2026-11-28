@@ -1,13 +1,14 @@
 from decimal import Decimal
 
-from sqlalchemy import Integer, String, Boolean, Numeric, ForeignKey, Float
+from sqlalchemy import Integer, String, Boolean, Numeric, ForeignKey, Float, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
+from datetime import datetime
 
 
 class Product(Base):
     __tablename__ = "products"
-
+    #Columns
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
@@ -17,10 +18,11 @@ class Product(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     category_id : Mapped[int] = mapped_column(ForeignKey("categories.id"), nullable = False)
     seller_id : Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-
     rating: Mapped[float] = mapped_column(Float, default=0.0, server_default='0')  # Средний рейтинг
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
+    #Relationships
     category : Mapped["Category"] = relationship("Category", back_populates="products")
     seller : Mapped["User"] = relationship("User", back_populates="products")
-
     reviews: Mapped[list["Review"]] = relationship("Review", back_populates="product")
