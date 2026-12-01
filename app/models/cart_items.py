@@ -18,6 +18,6 @@ class CartItem(Base):
     update_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 
     user: Mapped["User"] = relationship("User", back_populates="cart_items")
-    product: Mapped[list["Product"]] = relationship("Product", back_populates="cart_items")
+    product: Mapped["Product"] = relationship("Product", back_populates="cart_items")
 
 

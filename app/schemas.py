@@ -6,6 +6,8 @@ from sqlalchemy import String, Integer, Float
 
 from datetime import datetime
 
+
+# Категории
 class CategoryCreate(BaseModel):
     """
     Модель для создания и обновления категории.
@@ -29,6 +31,7 @@ class Category(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# Товары
 class ProductCreate(BaseModel):
     """
     Модель для создания и обновления товара.
@@ -62,6 +65,8 @@ class Product(BaseModel):
     updated_at: datetime | None = Field(None, description="Время изменения товара")
     model_config = ConfigDict(from_attributes=True)
 
+
+# Пользователи
 class UserCreate(BaseModel):
     """
     Модель для создания и обновления пользователя.
@@ -69,7 +74,8 @@ class UserCreate(BaseModel):
     """
     email: EmailStr = Field(description="Email пользователя")
     password: str = Field(min_length=8, description="Введите пароль (не менее 8 символов)")
-    role : str = Field(default="buyer", pattern="^(buyer|seller|admin)$", description="Роль - 'buyer' или 'seller'")
+    role: str = Field(default="buyer", pattern="^(buyer|seller|admin)$", description="Роль - 'buyer' или 'seller'")
+
 
 class User(BaseModel):
     """
@@ -82,9 +88,12 @@ class User(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# Токены
 class RefreshTokenRequest(BaseModel):
     refresh_token: str
 
+
+# Отзывы
 class CreateReview(BaseModel):
     """
     Модель отзывов оставленный User на Product
@@ -93,21 +102,24 @@ class CreateReview(BaseModel):
     comment: str | None = Field(None, description="Комментарий пользователя")
     grade: int = Field(..., ge=1, le=5, description="Оценка товара от пользователя")
 
+
 class Review(BaseModel):
     """
     Модель для ответа с данными отзывов.
     Используется в GET запросах.
     """
     id: int
-    user_id : int
+    user_id: int
     product_id: int
-    comment : str | None
-    comment_date : datetime
-    grade : int
-    is_active : bool
+    comment: str | None
+    comment_date: datetime
+    grade: int
+    is_active: bool
 
     model_config = ConfigDict(from_attributes=True)
 
+
+# Список отфильтроанных/пагинированных товаров
 class ProductList(BaseModel):
     """
     Список пагинации для товаров.
@@ -116,3 +128,38 @@ class ProductList(BaseModel):
     total: int = Field(ge=0, description="Общее количество товаров")
     page: int = Field(ge=1, description="Номер текущей страницы")
     page_size: int = Field(ge=1, description="Количество элементов на странице")
+
+
+# Корзина товаров
+class CartItemBase(BaseModel):
+    product_id: int = Field(description="ID товара")
+    quantity: int = Field(ge=1, description="Количество товара")
+
+
+class CartItemCreate(CartItemBase):
+    """Модель для добавления нового товара в корзину."""
+    pass
+
+
+class CartItemUpdate(BaseModel):
+    """Модель для обновления количества товара в корзине."""
+    quantity: int = Field(..., ge=1, description="Новое количество товара")
+
+
+class CartItem(BaseModel):
+    """Товар в корзине с данными продукта."""
+    id: int = Field(..., description="ID позиции корзины")
+    quantity: int = Field(..., ge=1, description="Количество товара")
+    product: Product = Field(..., description="Информация о товаре")
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class Cart(BaseModel):
+    """Полная информация о корзине пользователя."""
+    user_id: int = Field(..., description="ID пользователя")
+    items: list[CartItem] = Field(default_factory=list, description="Содержимое корзины")
+    total_quantity: int = Field(..., ge=0, description="Общее количество товаров")
+    total_price: Decimal = Field(..., ge=0, description="Общая стоимость товаров")
+
+    model_config = ConfigDict(from_attributes=True)
