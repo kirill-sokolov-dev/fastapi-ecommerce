@@ -29,5 +29,5 @@ class OrderItem(Base):
     total_price: Mapped[Decimal] = mapped_column(Numeric(10,2), nullable=False)
 
     #Relashionships
-    order: Mapped["Order"] = relationship("OrderItems", back_populates="items")
+    order: Mapped["Order"] = relationship("Order", back_populates="items")
     product: Mapped["Product"] = relationship("Product", back_populates="order_items")
