@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-
+from fastapi.staticfiles import StaticFiles
 from app.routers import categories, products, users, reviews, cart, orders
 
 
@@ -24,3 +24,5 @@ async def root():
     Корневой маршрут, подтверждающий, что API работает.
     """
     return {"message": "Добро пожаловать в API интернет-магазина!"}
+
+app.mount("/media", StaticFiles(directory="media"), name="media")
